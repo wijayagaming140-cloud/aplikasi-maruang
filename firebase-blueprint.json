@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User financial wallet account (Cash, DANA e-wallet, or Bank account) belonging to a boarding house student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["CASH", "DANA", "BANK"],
+          "description": "Wallet type identifier."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name for the wallet."
+        },
+        "balance": {
+          "type": "integer",
+          "description": "Current wallet balance in Indonesian Rupiah."
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "Optional DANA phone number or bank account label."
+        },
+        "danaLink": {
+          "type": "string",
+          "description": "Optional personal DANA link or QR URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "type", "name", "balance", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial transaction entry (income, expense, or wallet transfer such as DANA top-up).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["INCOME", "EXPENSE", "TRANSFER"],
+          "description": "Transaction type."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive Rupiah amount."
+        },
+        "walletId": {
+          "type": "string",
+          "enum": ["CASH", "DANA", "BANK"],
+          "description": "Source wallet ID."
+        },
+        "targetWalletId": {
+          "type": "string",
+          "enum": ["CASH", "DANA", "BANK"],
+          "description": "Destination wallet ID when type is TRANSFER."
+        },
+        "category": {
+          "type": "string",
+          "description": "Boarding house student transaction category."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user description note."
+        },
+        "occurredAtEpochMs": {
+          "type": "integer",
+          "description": "Transaction occurrence epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "type", "amount", "walletId", "category", "occurredAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Student savings target with progress and weekly deposit goal.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Name of the savings goal."
+        },
+        "targetAmount": {
+          "type": "integer",
+          "description": "Target Rupiah amount."
+        },
+        "currentAmount": {
+          "type": "integer",
+          "description": "Saved Rupiah amount so far."
+        },
+        "weeklyTarget": {
+          "type": "integer",
+          "description": "Suggested weekly deposit in Rupiah."
+        },
+        "targetDateEpochMs": {
+          "type": "integer",
+          "description": "Optional target collection date in epoch milliseconds."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["PIGGY", "LAPTOP", "HOME", "TRIP", "EMERGENCY", "BOOK"],
+          "description": "Icon identifier for UI rendering."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the savings target has been reached."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "title", "targetAmount", "currentAmount", "weeklyTarget", "iconKey", "completed", "createdAt", "updatedAt"]
+    },
+    "ReminderItem": {
+      "title": "ReminderItem",
+      "description": "Scheduled financial reminder for daily expense logging, weekly savings deposit, or monthly kos bills.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["DAILY_EXPENSE", "WEEKLY_SAVINGS", "KOS_BILL"],
+          "description": "Type of reminder."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reminder or monthly bill title."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Bill amount in Rupiah (0 for routine habit reminders)."
+        },
+        "walletId": {
+          "type": "string",
+          "enum": ["CASH", "DANA", "BANK"],
+          "description": "Preferred wallet used to pay the bill."
+        },
+        "hour": {
+          "type": "integer",
+          "description": "Notification hour (0-23)."
+        },
+        "minute": {
+          "type": "integer",
+          "description": "Notification minute (0-59)."
+        },
+        "dayOfWeek": {
+          "type": "integer",
+          "description": "Day of week (1=Mon..7=Sun) for weekly savings reminders."
+        },
+        "dayOfMonth": {
+          "type": "integer",
+          "description": "Day of month (1-31) for monthly kos bills."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether notifications are enabled for this reminder."
+        },
+        "lastPaidPeriod": {
+          "type": "string",
+          "description": "Optional YYYY-MM string indicating the latest paid month for KOS_BILL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "kind", "title", "amount", "walletId", "hour", "minute", "dayOfWeek", "dayOfMonth", "enabled", "createdAt", "updatedAt"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Monthly overall or per-category spending limit for a student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "category": {
+          "type": "string",
+          "description": "Budget target category name or TOTAL for overall monthly budget."
+        },
+        "limitAmount": {
+          "type": "integer",
+          "description": "Monthly spending limit in Indonesian Rupiah."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "category", "limitAmount", "createdAt", "updatedAt"]
+    },
+    "Debt": {
+      "title": "Debt",
+      "description": "Boarding house split bill, receivable (piutang), or payable (utang) record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["PIUTANG", "UTANG"],
+          "description": "PIUTANG if owed to user, UTANG if user owes someone."
+        },
+        "personName": {
+          "type": "string",
+          "description": "Friend or boarding housemate name."
+        },
+        "title": {
+          "type": "string",
+          "description": "Description of the split bill or loan."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive Rupiah amount."
+        },
+        "walletId": {
+          "type": "string",
+          "enum": ["CASH", "DANA", "BANK"],
+          "description": "Preferred wallet used or affected upon settlement."
+        },
+        "dueDateEpochMs": {
+          "type": "integer",
+          "description": "Optional due date in epoch milliseconds."
+        },
+        "settled": {
+          "type": "boolean",
+          "description": "Whether the debt or split bill is settled."
+        },
+        "settledAtEpochMs": {
+          "type": "integer",
+          "description": "Optional timestamp when marked settled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "kind", "personName", "title", "amount", "walletId", "settled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Per-user wallets (Cash, DANA, Bank)."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Per-user financial transactions and wallet transfers."
+    },
+    "/users/{userId}/savings_goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "Per-user savings targets."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderItem" },
+      "description": "Per-user daily/weekly reminders and monthly kos bills."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "Per-user monthly overall and category budget limits."
+    },
+    "/users/{userId}/debts/{debtId}": {
+      "schema": { "$ref": "#/entities/Debt" },
+      "description": "Per-user boarding house split bills, receivables, and payables."
+    }
+  }
+}

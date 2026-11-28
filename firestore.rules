@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWalletType(t) {
+      return t in ['CASH', 'DANA', 'BANK'];
+    }
+
+    function isValidWallet(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.type is string && isValidWalletType(data.type) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.balance is int && data.balance >= -100000000 && data.balance <= 10000000000 &&
+             (!('accountNumber' in data) || data.accountNumber == null || (data.accountNumber is string && data.accountNumber.size() <= 40)) &&
+             (!('danaLink' in data) || data.danaLink == null || (data.danaLink is string && data.danaLink.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.type is string && data.type in ['INCOME', 'EXPENSE', 'TRANSFER'] &&
+             data.amount is int && data.amount > 0 && data.amount <= 1000000000 &&
+             data.walletId is string && isValidWalletType(data.walletId) &&
+             (!('targetWalletId' in data) || data.targetWalletId == null || (data.targetWalletId is string && isValidWalletType(data.targetWalletId))) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 200)) &&
+             data.occurredAtEpochMs is int && data.occurredAtEpochMs >= 0 && data.occurredAtEpochMs <= 4102444800000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavingsGoal(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+             data.targetAmount is int && data.targetAmount > 0 && data.targetAmount <= 10000000000 &&
+             data.currentAmount is int && data.currentAmount >= 0 && data.currentAmount <= 10000000000 &&
+             data.weeklyTarget is int && data.weeklyTarget >= 0 && data.weeklyTarget <= 1000000000 &&
+             (!('targetDateEpochMs' in data) || data.targetDateEpochMs == null || (data.targetDateEpochMs is int && data.targetDateEpochMs >= 0 && data.targetDateEpochMs <= 4102444800000)) &&
+             data.iconKey is string && data.iconKey in ['PIGGY', 'LAPTOP', 'HOME', 'TRIP', 'EMERGENCY', 'BOOK'] &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReminderItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.kind is string && data.kind in ['DAILY_EXPENSE', 'WEEKLY_SAVINGS', 'KOS_BILL'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.amount is int && data.amount >= 0 && data.amount <= 1000000000 &&
+             data.walletId is string && isValidWalletType(data.walletId) &&
+             data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.dayOfWeek is int && data.dayOfWeek >= 1 && data.dayOfWeek <= 7 &&
+             data.dayOfMonth is int && data.dayOfMonth >= 1 && data.dayOfMonth <= 31 &&
+             data.enabled is bool &&
+             (!('lastPaidPeriod' in data) || data.lastPaidPeriod == null || (data.lastPaidPeriod is string && data.lastPaidPeriod.size() <= 16)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBudget(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.limitAmount is int && data.limitAmount > 0 && data.limitAmount <= 10000000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDebt(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.kind is string && data.kind in ['PIUTANG', 'UTANG'] &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.amount is int && data.amount > 0 && data.amount <= 1000000000 &&
+             data.walletId is string && isValidWalletType(data.walletId) &&
+             (!('dueDateEpochMs' in data) || data.dueDateEpochMs == null || (data.dueDateEpochMs is int && data.dueDateEpochMs >= 0 && data.dueDateEpochMs <= 4102444800000)) &&
+             data.settled is bool &&
+             (!('settledAtEpochMs' in data) || data.settledAtEpochMs == null || (data.settledAtEpochMs is int && data.settledAtEpochMs >= 0 && data.settledAtEpochMs <= 4102444800000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /wallets/{walletId} {
+        allow get: if isOwner(userId) && isValidId(walletId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(walletId) &&
+                         isValidWalletType(walletId) &&
+                         incoming().keys().hasAll(['userId', 'type', 'name', 'balance', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'type', 'name', 'balance', 'accountNumber', 'danaLink', 'createdAt', 'updatedAt']) &&
+                         isValidWallet(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(walletId) &&
+                         isValidWallet(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().type == existing().type &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'balance', 'accountNumber', 'danaLink', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(walletId);
+      }
+
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().keys().hasAll(['userId', 'type', 'amount', 'walletId', 'category', 'occurredAtEpochMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'type', 'amount', 'walletId', 'targetWalletId', 'category', 'note', 'occurredAtEpochMs', 'createdAt', 'updatedAt']) &&
+                         isValidTransaction(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         isValidTransaction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amount', 'walletId', 'targetWalletId', 'category', 'note', 'occurredAtEpochMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+
+      match /savings_goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'targetAmount', 'currentAmount', 'weeklyTarget', 'iconKey', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'targetAmount', 'currentAmount', 'weeklyTarget', 'targetDateEpochMs', 'iconKey', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidSavingsGoal(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(goalId) &&
+                         isValidSavingsGoal(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetAmount', 'currentAmount', 'weeklyTarget', 'targetDateEpochMs', 'iconKey', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().keys().hasAll(['userId', 'kind', 'title', 'amount', 'walletId', 'hour', 'minute', 'dayOfWeek', 'dayOfMonth', 'enabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'kind', 'title', 'amount', 'walletId', 'hour', 'minute', 'dayOfWeek', 'dayOfMonth', 'enabled', 'lastPaidPeriod', 'createdAt', 'updatedAt']) &&
+                         isValidReminderItem(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         isValidReminderItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().kind == existing().kind &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'walletId', 'hour', 'minute', 'dayOfWeek', 'dayOfMonth', 'enabled', 'lastPaidPeriod', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+
+      match /budgets/{budgetId} {
+        allow get: if isOwner(userId) && isValidId(budgetId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(budgetId) &&
+                         incoming().keys().hasAll(['userId', 'category', 'limitAmount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'limitAmount', 'createdAt', 'updatedAt']) &&
+                         isValidBudget(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(budgetId) &&
+                         isValidBudget(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'limitAmount', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(budgetId);
+      }
+
+      match /debts/{debtId} {
+        allow get: if isOwner(userId) && isValidId(debtId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(debtId) &&
+                         incoming().keys().hasAll(['userId', 'kind', 'personName', 'title', 'amount', 'walletId', 'settled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'kind', 'personName', 'title', 'amount', 'walletId', 'dueDateEpochMs', 'settled', 'settledAtEpochMs', 'createdAt', 'updatedAt']) &&
+                         isValidDebt(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(debtId) &&
+                         isValidDebt(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['kind', 'personName', 'title', 'amount', 'walletId', 'dueDateEpochMs', 'settled', 'settledAtEpochMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(debtId);
+      }
+    }
+  }
+}

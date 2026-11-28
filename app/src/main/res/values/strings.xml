@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Maruang Kos</string>
+    <string name="auth_title">Keuangan Anak Kos Jadi Rapi</string>
+    <string name="auth_subtitle">Catat jajan harian, pantau dompet DANA, kelola tabungan, dan aktifkan pengingat bayar kos dengan aman di cloud.</string>
+    <string name="sign_in_with_google">Masuk dengan Google</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_transactions">Catatan</string>
+    <string name="nav_savings_dana">Tabungan</string>
+    <string name="nav_reminders">Reminder</string>
+    <string name="action_add_transaction">Catat</string>
+    <string name="open_dana_app">Buka DANA</string>
+    <string name="notification_channel_name">Pengingat Keuangan Maruang Kos</string>
+    <string name="notification_channel_desc">Pengingat catat pengeluaran harian, setor tabungan mingguan, dan tagihan kos bulanan.</string>
+</resources>

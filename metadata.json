@@ -1,0 +1,6 @@
+{
+  "name": "Maruang Kos",
+  "description": "Maruang Kos - Aplikasi pencatat keuangan, tabungan, dompet DANA, dan pengingat tagihan untuk mahasiswa kos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
